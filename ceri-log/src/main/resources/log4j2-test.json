@@ -16,13 +16,7 @@
         "appender-ref": {
           "ref": "Console"
         }
-      },
-      "logger" : [
-        {
-          "name": "io.grpc.netty",
-          "level" : "info"
-        }
-      ]
+      }
     }
   }
 }
