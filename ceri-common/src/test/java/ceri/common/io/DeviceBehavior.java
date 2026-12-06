@@ -34,14 +34,14 @@ public class DeviceBehavior {
 	}
 
 	@Test
-	public void shouldConvertBooleanToDevice.Change() {
+	public void shouldConvertBooleanToState() {
 		Assert.equal(Device.Change.from(null), Device.Change.none);
 		Assert.equal(Device.Change.from(true), Device.Change.fixed);
 		Assert.equal(Device.Change.from(false), Device.Change.broken);
 	}
 
 	@Test
-	public void shouldDecodeIntToDevice.Change() {
+	public void shouldDecodeIntToState() {
 		Assert.isNull(Device.Change.xcoder.decode(-1));
 		Assert.isNull(Device.Change.xcoder.decode(3));
 		Assert.equal(Device.Change.xcoder.decode(0), Device.Change.none);

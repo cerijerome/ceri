@@ -91,7 +91,7 @@ public class Cycler implements Functions.Closeable {
 			for (int i = 0; i < max; i++) {
 				int delayMs = cycle.cycle(i);
 				if (delayMs < 0) break;
-				if (sync.awaitPeek(delayMs) != null) break;
+				if (sync.awaitPeek(delayMs) != null) break; // intermittent yellow test coverage
 			}
 		}
 	}

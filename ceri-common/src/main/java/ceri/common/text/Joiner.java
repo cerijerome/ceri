@@ -301,7 +301,14 @@ public class Joiner implements Collector<Object, Joiner.Composer.Collecting, Str
 	 * Join items based on type.
 	 */
 	@SafeVarargs
-	public final <T> String joinAll(T... ts) {
+	public final <T> String joinAllOf(T... ts) {
+		return joinAll(ts);
+	}
+
+	/**
+	 * Join items based on type.
+	 */
+	public final <T> String joinAll(T[] ts) {
 		return joinAll(StringBuilder::append, ts);
 	}
 
@@ -309,8 +316,16 @@ public class Joiner implements Collector<Object, Joiner.Composer.Collecting, Str
 	 * Join items based on type.
 	 */
 	@SafeVarargs
+	public final <E extends Exception, T> String
+		joinAllOf(Excepts.Function<E, ? super T, ?> stringFn, T... ts) throws E {
+		return joinAll(stringFn, ts);
+	}
+
+	/**
+	 * Join items based on type.
+	 */
 	public final <E extends Exception, T> String joinAll(Excepts.Function<E, ? super T, ?> stringFn,
-		T... ts) throws E {
+		T[] ts) throws E {
 		if (stringFn == null) return "";
 		return joinAll((b, t) -> b.append(stringFn.apply(t)), ts);
 	}
@@ -320,7 +335,15 @@ public class Joiner implements Collector<Object, Joiner.Composer.Collecting, Str
 	 */
 	@SafeVarargs
 	public final <E extends Exception, T> String
-		joinAll(Excepts.BiConsumer<E, StringBuilder, T> appender, T... ts) throws E {
+		joinAllOf(Excepts.BiConsumer<E, StringBuilder, T> appender, T... ts) throws E {
+		return joinAll(appender, ts);
+	}
+
+	/**
+	 * Join items based on type.
+	 */
+	public final <E extends Exception, T> String
+		joinAll(Excepts.BiConsumer<E, StringBuilder, T> appender, T[] ts) throws E {
 		return appendAll(new StringBuilder(), appender, ts).toString();
 	}
 
@@ -443,7 +466,14 @@ public class Joiner implements Collector<Object, Joiner.Composer.Collecting, Str
 	 * Append items based on type.
 	 */
 	@SafeVarargs
-	public final <T> StringBuilder appendAll(StringBuilder sb, T... ts) {
+	public final <T> StringBuilder appendAllOf(StringBuilder sb, T... ts) {
+		return appendAll(sb, ts);
+	}
+
+	/**
+	 * Append items based on type.
+	 */
+	public final <T> StringBuilder appendAll(StringBuilder sb, T[] ts) {
 		return appendAll(sb, StringBuilder::append, ts);
 	}
 
@@ -451,8 +481,16 @@ public class Joiner implements Collector<Object, Joiner.Composer.Collecting, Str
 	 * Append items based on type.
 	 */
 	@SafeVarargs
-	public final <E extends Exception, T> StringBuilder appendAll(StringBuilder sb,
+	public final <E extends Exception, T> StringBuilder appendAllOf(StringBuilder sb,
 		Excepts.Function<E, T, ?> stringFn, T... ts) throws E {
+		return appendAll(sb, stringFn, ts);
+	}
+
+	/**
+	 * Append items based on type.
+	 */
+	public final <E extends Exception, T> StringBuilder appendAll(StringBuilder sb,
+		Excepts.Function<E, T, ?> stringFn, T[] ts) throws E {
 		if (stringFn == null) return sb;
 		return appendAll(sb, (b, t) -> b.append(stringFn.apply(t)), ts);
 	}
@@ -461,8 +499,16 @@ public class Joiner implements Collector<Object, Joiner.Composer.Collecting, Str
 	 * Append items based on type.
 	 */
 	@SafeVarargs
-	public final <E extends Exception, T> StringBuilder appendAll(StringBuilder sb,
+	public final <E extends Exception, T> StringBuilder appendAllOf(StringBuilder sb,
 		Excepts.BiConsumer<E, StringBuilder, T> appender, T... ts) throws E {
+		return appendAll(sb, appender, ts);
+	}
+
+	/**
+	 * Append items based on type.
+	 */
+	public final <E extends Exception, T> StringBuilder appendAll(StringBuilder sb,
+		Excepts.BiConsumer<E, StringBuilder, T> appender, T[] ts) throws E {
 		if (ts == null) return sb;
 		return append(sb, appender, Arrays.asList(ts));
 	}

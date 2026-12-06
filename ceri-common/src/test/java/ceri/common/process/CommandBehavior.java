@@ -6,21 +6,21 @@ import ceri.common.test.Assert;
 import ceri.common.text.Parse;
 import ceri.common.text.Regex;
 
-public class OutputBehavior {
+public class CommandBehavior {
 
 	@Test
-	public void shouldParseOutput() {
+	public void shouldParseResult() {
 		Functions.Function<String, int[]> parser =
 			s -> Regex.Split.COMMA.stream(s).mapToInt(Parse::parseInt).toArray();
-		Output<int[]> output = Output.of("1, 2, 3", parser);
-		Assert.equal(output.out, "1, 2, 3");
+		var output = new Command.Result<>("1, 2, 3", parser);
+		Assert.equal(output.out(), "1, 2, 3");
 		Assert.equal(output.toString(), "1, 2, 3");
 		Assert.array(output.parse(), 1, 2, 3);
 	}
 
 	@Test
 	public void shouldHandleNulls() {
-		Assert.equal(Output.of(null, _ -> "test").parse(), null);
-		Assert.equal(Output.of("test", null).parse(), null);
+		Assert.equal(new Command.Result<>(null, _ -> "test").parse(), null);
+		Assert.equal(new Command.Result<>("test", null).parse(), null);
 	}
 }

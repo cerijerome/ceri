@@ -2,7 +2,9 @@ package ceri.common.util;
 
 import org.junit.jupiter.api.Test;
 import ceri.common.function.Excepts;
+import ceri.common.function.Functions;
 import ceri.common.test.Assert;
+import ceri.common.test.Captor;
 
 public class BasicsTest {
 
@@ -145,6 +147,21 @@ public class BasicsTest {
 		Assert.equal(Basics.ternaryGet(true, () -> "T", () -> "F", () -> null), "T");
 		Assert.equal(Basics.ternaryGet(false, () -> "T", () -> "F", () -> null), "F");
 		Assert.equal(Basics.ternaryGet(null, () -> "T", () -> "F", null), null);
+	}
+
+	@Test
+	public void testTernaryRun() {
+		var captor = Captor.of();
+		Functions.Runnable yes = () -> captor.accept(1);
+		Functions.Runnable no = () -> captor.accept(0);
+		Functions.Runnable other = () -> captor.accept(-1);
+		captor.apply(_ -> Basics.ternaryRun(true, yes, no)).verify(1).reset();
+		captor.apply(_ -> Basics.ternaryRun(false, yes, no)).verify(0).reset();
+		captor.apply(_ -> Basics.ternaryRun(false, yes, null)).verify().reset();
+		captor.apply(_ -> Basics.ternaryRun(true, yes, no, other)).verify(1).reset();
+		captor.apply(_ -> Basics.ternaryRun(false, yes, no, other)).verify(0).reset();
+		captor.apply(_ -> Basics.ternaryRun(null, yes, no, other)).verify(-1).reset();
+		captor.apply(_ -> Basics.ternaryRun(null, yes, no, null)).verify().reset();
 	}
 
 	@Test

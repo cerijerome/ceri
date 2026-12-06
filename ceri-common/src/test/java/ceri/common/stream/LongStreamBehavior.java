@@ -468,8 +468,10 @@ public class LongStreamBehavior {
 	public void shouldDetermineCount() throws IOException {
 		Assert.equal(Rt.empty.count(), 0L);
 		Assert.equal(Rt.stream().count(), 3L);
+		Assert.equal(Rt.stream().intCount(), 3);
 		Assert.equal(Ex.empty.count(), 0L);
 		Assert.equal(Ex.stream().count(), 3L);
+		Assert.equal(Ex.stream().intCount(), 3);
 	}
 
 	@Test

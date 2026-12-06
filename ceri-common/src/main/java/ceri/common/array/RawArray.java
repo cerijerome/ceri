@@ -137,10 +137,38 @@ public class RawArray {
 	/**
 	 * Returns an iterable type for the array.
 	 */
+	public static Iterable<Object> iterable(Object array) {
+		return iterable(array, 0);
+	}
+
+	/**
+	 * Returns an iterable type for the array.
+	 */
+	public static Iterable<Object> iterable(Object array, int offset) {
+		return iterable(array, offset, Integer.MAX_VALUE);
+	}
+
+	/**
+	 * Returns an iterable type for the array.
+	 */
 	public static Iterable<Object> iterable(Object array, int offset, int length) {
 		return Iterables.of(iterator(array, offset, length));
 	}
 
+	/**
+	 * Returns an iterator for the array.
+	 */
+	public static Iterator<Object> iterator(Object array) {
+		return iterator(array, 0);
+	}
+	
+	/**
+	 * Returns an iterator for the array.
+	 */
+	public static Iterator<Object> iterator(Object array, int offset) {
+		return iterator(array, offset, Integer.MAX_VALUE);
+	}
+	
 	/**
 	 * Returns an iterator for the array.
 	 */
@@ -161,6 +189,33 @@ public class RawArray {
 		});
 	}
 
+	/**
+	 * Iterates over array.
+	 */
+	public static <E extends Exception, T> void forEach(Object array,
+		Excepts.Consumer<E, T> consumer) throws E {
+		forEach(array, 0, consumer);
+	}
+	
+	/**
+	 * Iterates over array range.
+	 */
+	public static <E extends Exception, T> void forEach(Object array, int offset,
+		Excepts.Consumer<E, T> consumer) throws E {
+		forEach(array, offset, Integer.MAX_VALUE, consumer);
+	}
+	
+	/**
+	 * Iterates over array range.
+	 */
+	public static <E extends Exception, T> void forEach(Object array, int offset, int length,
+		Excepts.Consumer<E, T> consumer) throws E {
+		acceptSlice(array, offset, length, (o, l) -> {
+			for (int i = 0; i < l; i++)
+				consumer.accept(get(array, o + i));
+		});
+	}
+	
 	/**
 	 * Copies from source to destination arrays, returning the destination array. Bounds are
 	 * limited.

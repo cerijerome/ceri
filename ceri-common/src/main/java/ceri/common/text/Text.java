@@ -27,6 +27,26 @@ public class Text {
 	private Text() {}
 
 	/**
+	 * Replaces unicode separators with ascii equivalents, reducing repeat sequences to one
+	 * character, and trims the result. Useful for sanitizing text from documents and web pages.
+	 */
+	public static String sanitizeDocument(CharSequence s) {
+		var state = StringBuilders.State.of(s);
+		int lastMod = -1;
+		for (int i = 0; i < state.length(); i++) {
+			var c = state.at(i);
+			var next = switch (Character.getType(c)) {
+				case Character.PARAGRAPH_SEPARATOR, Character.LINE_SEPARATOR -> '\n';
+				case Character.SPACE_SEPARATOR -> ' ';
+				default -> c;
+			};
+			if (lastMod != next) state.append(next);
+			lastMod = (c == next ? -1 : next);
+		}
+		return Strings.trim(state.get());
+	}
+
+	/**
 	 * Prefixes each line of the text with given prefix.
 	 */
 	public static String prefixLines(CharSequence prefix, CharSequence text) {

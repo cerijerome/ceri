@@ -5,19 +5,26 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.net.http.HttpResponse.BodyHandler;
 import java.nio.charset.Charset;
 import ceri.common.concurrent.RuntimeInterruptedException;
 import ceri.common.except.Exceptions;
 import ceri.common.function.Closeables;
 import ceri.common.function.Functions;
 import ceri.common.math.Maths;
+import ceri.common.net.Http.Headers.Browser;
 import ceri.common.text.Chars;
+import ceri.common.text.Strings;
 
+/**
+ * Http support.
+ */
 public class Http {
 
 	private Http() {}
 
+	/**
+	 * Status codes.
+	 */
 	public static class Status {
 		// Informational
 		public static final int CONTINUE = 100;
@@ -87,6 +94,9 @@ public class Http {
 
 		private Status() {}
 
+		/**
+		 * Status code groups.
+		 */
 		public enum Group {
 			none(0, 0),
 			informational(100, 199),
@@ -129,7 +139,7 @@ public class Http {
 	}
 
 	/**
-	 * Select headers not defined in core java.
+	 * Common headers.
 	 */
 	public static class Headers {
 		// Requests and responses
@@ -192,6 +202,46 @@ public class Http {
 		public static final String WWW_AUTHENTICATE = "WWW-Authenticate";
 
 		private Headers() {}
+
+		/**
+		 * Common browser-based request headers.
+		 */
+		public record Browser(String userAgent, String accept, String acceptEncoding,
+			String acceptLanguage) {
+			public static final Browser NONE = new Browser(null, null, null, null);
+			public static final Browser FIREFOX_MAC = firefox("Macintosh; Intel Mac OS X 10.15");
+			public static final Browser FIREFOX_LINUX = firefox("X11; Linux x86_64");
+			public static final Browser CHROME_MAC = chrome("Macintosh; Intel Mac OS X 10_15_7");
+			public static final Browser CHROME_LINUX = chrome("X11; Linux x86_64");
+			public static final Browser SAFARI_MAC = safari("Macintosh; Intel Mac OS X 10_15_7");
+
+			/**
+			 * Applies the headers to the request builder.
+			 */
+			public HttpRequest.Builder apply(HttpRequest.Builder request) {
+				apply(request::header);
+				return request;
+			}
+
+			/**
+			 * Applies the headers to the consumer.
+			 */
+			public void apply(Functions.BiConsumer<String, String> consumer) {
+				Headers.apply(consumer, Headers.USER_AGENT, userAgent());
+				Headers.apply(consumer, Headers.ACCEPT, accept());
+				Headers.apply(consumer, Headers.ACCEPT_ENCODING, acceptEncoding());
+				Headers.apply(consumer, Headers.ACCEPT_LANGUAGE, acceptLanguage());
+			}
+		}
+
+		/**
+		 * Applies a header if non-null.
+		 */
+		public static void apply(Functions.BiConsumer<String, String> consumer, String name,
+			String value) {
+			if (consumer != null && !Strings.isEmpty(name) && value != null)
+				consumer.accept(name, value);
+		}
 	}
 
 	/**
@@ -199,11 +249,19 @@ public class Http {
 	 */
 	@FunctionalInterface
 	public interface Download {
+
+		/**
+		 * Returns a request builder, with default settings from the downloader.
+		 */
+		default HttpRequest.Builder request(String url) {
+			return Http.request(url);
+		}
+
 		/**
 		 * Returns bytes from a get request.
 		 */
 		default byte[] bytes(String url) throws IOException {
-			return bytes(Http.request(url).build());
+			return bytes(request(url).build());
 		}
 
 		/**
@@ -224,7 +282,7 @@ public class Http {
 		 * Returns a string from a get request.
 		 */
 		default String string(String url, Charset charset) throws IOException {
-			return string(Http.request(url).build(), charset);
+			return string(request(url).build(), charset);
 		}
 
 		/**
@@ -258,8 +316,11 @@ public class Http {
 		private final HttpClient client;
 		private final Config config;
 
-		public record Config(int attempts) {
-			public static final Config DEFAULT = new Config(3);
+		/**
+		 * Specifies default browser headers, and retry attempts.
+		 */
+		public record Config(Browser browser, int attempts) {
+			public static final Config DEFAULT = new Config(Browser.FIREFOX_MAC, 3);
 		}
 
 		private Downloader(HttpClient client, Config config) {
@@ -268,7 +329,13 @@ public class Http {
 		}
 
 		@Override
-		public <T> T send(HttpRequest request, BodyHandler<T> handler) throws IOException {
+		public HttpRequest.Builder request(String url) {
+			return config.browser().apply(Download.Closeable.super.request(url));
+		}
+
+		@Override
+		public <T> T send(HttpRequest request, HttpResponse.BodyHandler<T> handler)
+			throws IOException {
 			IOException ex = null;
 			for (int i = config.attempts(); i > 0; i--) {
 				try {
@@ -314,9 +381,35 @@ public class Http {
 	}
 
 	/**
-	 * Starts building a request from a url string.
+	 * Starts building a request from a url string. Only the request URI is set.
 	 */
 	public static HttpRequest.Builder request(String url) {
 		return HttpRequest.newBuilder().uri(URI.create(url));
+	}
+
+	// support
+
+	private static Headers.Browser firefox(String system) {
+		return new Headers.Browser(
+			"Mozilla/5.0 (" + system + "; rv:160.0) Gecko/20100101 Firefox/160.0",
+			"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+			"gzip, deflate, br, zstd", "en-US,en;q=0.5");
+	}
+
+	private static Headers.Browser chrome(String system) {
+		return new Headers.Browser(
+			"Mozilla/5.0 (" + system
+				+ ") AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+			"text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,"
+				+ "image/apng,*/*;",
+			"gzip, deflate, br, zstd", "en-US,en;q=0.9");
+	}
+
+	private static Headers.Browser safari(String system) {
+		return new Headers.Browser(
+			"Mozilla/5.0 (" + system
+				+ ") AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15",
+			"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "gzip, deflate, br",
+			"en-US,en;q=0.9");
 	}
 }

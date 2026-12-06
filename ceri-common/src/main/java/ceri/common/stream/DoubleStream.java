@@ -673,6 +673,13 @@ public abstract class DoubleStream<E extends Exception> {
 			if (!supplier().next(nullConsumer())) return n;
 	}
 
+	/**
+	 * Returns the element count. Fails if larger than int.
+	 */
+	public int intCount() throws E {
+		return Math.toIntExact(count());
+	}
+
 	// iteration
 
 	/**

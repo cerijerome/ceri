@@ -16,8 +16,8 @@ public class CollectTest {
 
 	@Test
 	public void testConstructorIsPrivate() {
-		Assert.privateConstructor(Collect.class, Collect.Ints.class,
-			Collect.Longs.class, Collect.Doubles.class);
+		Assert.privateConstructor(Collect.class, Collect.Ints.class, Collect.Longs.class,
+			Collect.Doubles.class);
 	}
 
 	@Test
@@ -49,11 +49,16 @@ public class CollectTest {
 	}
 
 	@Test
+	public void testSet() {
+		Assert.unordered(testStream().collect(Collect.set()), null, -1, 1);
+	}
+
+	@Test
 	public void testMap() {
-		Assert.map(testStream().collect(Collect.map(String::valueOf)), "-1", -1, "null", null,
+		Assert.map(testStream().collect(Collect.map(String::valueOf)), "-1", -1, "null", null, "1",
+			1);
+		Assert.map(testStream().collect(Collect.map(wmap, String::valueOf)), "-1", -1, "null", null,
 			"1", 1);
-		Assert.map(testStream().collect(Collect.map(wmap, String::valueOf)), "-1", -1, "null",
-			null, "1", 1);
 	}
 
 	@Test

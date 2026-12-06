@@ -786,6 +786,13 @@ public abstract class Stream<E extends Exception, T> {
 			if (!supplier().next(nullConsumer())) return n;
 	}
 
+	/**
+	 * Returns the element count. Fails if larger than int.
+	 */
+	public int intCount() throws E {
+		return Math.toIntExact(count());
+	}
+
 	// iteration
 
 	/**
@@ -873,7 +880,14 @@ public abstract class Stream<E extends Exception, T> {
 	 * Collects elements to an immutable set.
 	 */
 	public Set<T> toSet() throws E {
-		return emptyInstance() ? Immutable.set() : collect(Collect.set());
+		return toSet(Sets::of);
+	}
+
+	/**
+	 * Collects elements to an immutable set.
+	 */
+	public Set<T> toSet(Functions.Supplier<? extends Set<T>> supplier) throws E {
+		return emptyInstance() ? Immutable.set() : collect(Collect.set(supplier));
 	}
 
 	/**

@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import ceri.common.io.SystemIo;
 import ceri.common.log.Level;
-import ceri.common.process.Processes;
+import ceri.common.process.Processor;
 import ceri.common.text.StringBuilders;
 
 public class TestingTest {
@@ -215,7 +215,7 @@ public class TestingTest {
 	public void testClose() {
 		Assert.equal(Testing.close((AutoCloseable) null), null);
 		Assert.equal(Testing.close(TestConcurrent.futureOf(1)), null);
-		Assert.equal(Testing.close(Processes.NULL), null);
+		Assert.equal(Testing.close(Processor.NULL_PROCESS), null);
 		Assert.assertion(() -> Testing.close("test"));
 	}
 

@@ -160,7 +160,8 @@ public class Strings {
 	}
 
 	/**
-	 * Trims the string; returns empty string if null.
+	 * Trims the string; char codes <= space are removed from the beginning and end of the string.
+	 * Returns empty string if null.
 	 */
 	public static String trim(CharSequence s) {
 		if (isEmpty(s)) return "";
@@ -280,6 +281,18 @@ public class Strings {
 		int left = (int) Math.round(Maths.limit(ratio, 0.0, 1.0) * pads);
 		var b = StringBuilders.repeat(new StringBuilder(), pad, left).append(s);
 		return StringBuilders.repeat(b, pad, pads - left).toString();
+	}
+
+	/**
+	 * Returns the object as a char sequence. Null and char sequences are preserved, everything else
+	 * is converted to string.
+	 */
+	public static CharSequence asCharSequence(Object obj) {
+		return switch (obj) {
+			case CharSequence c -> c;
+			case null -> null;
+			default -> obj.toString();
+		};
 	}
 
 	/**

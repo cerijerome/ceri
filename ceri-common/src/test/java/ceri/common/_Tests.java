@@ -173,10 +173,9 @@ import ceri.common.test.Testing;
 	ceri.common.net.UrlsTest.class, //
 	// process
 	ceri.common.process.ColumnsBehavior.class, //
-	ceri.common.process.OutputBehavior.class, //
-	ceri.common.process.ParametersBehavior.class, //
-	ceri.common.process.ProcessesTest.class, //
+	ceri.common.process.CommandBehavior.class, //
 	ceri.common.process.ProcessorBehavior.class, //
+	ceri.common.process.ShellTest.class, //
 	// property
 	ceri.common.property.KeyBehavior.class, //
 	ceri.common.property.ParserBehavior.class, //

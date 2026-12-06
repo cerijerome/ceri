@@ -3,9 +3,11 @@ package ceri.common.test;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import ceri.common.except.ExceptionAdapter;
-import ceri.common.process.Parameters;
+import ceri.common.process.Command;
 import ceri.common.process.Processor;
 import ceri.common.time.Timeout;
 
@@ -22,24 +24,28 @@ public class TestProcess extends Process {
 	}
 
 	public static class TestProcessor extends Processor {
-		public final CallSync.Function<Parameters, String> exec;
+		public final CallSync.Function<List<String>, String> exec;
 
 		private TestProcessor(String... autoResponses) {
 			super(Processor.builder());
 			exec = CallSync.function(null, autoResponses);
 		}
 
+		public <C extends Command<C>> C apply(C command) {
+			return command.processor(this);
+		}
+		
 		public void reset() {
 			exec.reset();
 		}
 
-		public void assertParameters(String... parameters) {
-			exec.assertAuto(Parameters.ofAll(parameters));
+		public void assertCommand(String... command) {
+			exec.assertAuto(Arrays.asList(command));
 		}
 
 		@Override
-		public String exec(Parameters parameters) throws IOException {
-			return exec.apply(parameters, ExceptionAdapter.io);
+		public String exec(List<String> command) throws IOException {
+			return exec.apply(command, ExceptionAdapter.io);
 		}
 	}
 

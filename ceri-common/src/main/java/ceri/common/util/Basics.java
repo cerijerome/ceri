@@ -146,8 +146,8 @@ public class Basics {
 	 * Returns default value if main value is null.
 	 */
 	public static <E extends Exception> double defGetDouble(
-		Excepts.Supplier<E, ? extends Double> supplier, Excepts.DoubleSupplier<E> defSupplier)
-		throws E {
+		Excepts.Supplier<? extends E, ? extends Double> supplier,
+		Excepts.DoubleSupplier<? extends E> defSupplier) throws E {
 		return defDouble(supplier == null ? null : supplier.get(), defSupplier);
 	}
 
@@ -173,11 +173,31 @@ public class Basics {
 	 * Supplies a value based on condition, which may be null.
 	 */
 	public static <E extends Exception, T> T ternaryGet(Boolean condition,
-		Excepts.Supplier<E, ? extends T> trueSupplier,
-		Excepts.Supplier<E, ? extends T> falseSupplier,
-		Excepts.Supplier<E, ? extends T> nullSupplier) throws E {
+		Excepts.Supplier<? extends E, ? extends T> trueSupplier,
+		Excepts.Supplier<? extends E, ? extends T> falseSupplier,
+		Excepts.Supplier<? extends E, ? extends T> nullSupplier) throws E {
 		var supplier = ternary(condition, trueSupplier, falseSupplier, nullSupplier);
 		return supplier == null ? null : supplier.get();
+	}
+
+	/**
+	 * Executes a runnable function based on condition.
+	 */
+	public static <E extends Exception> void ternaryRun(boolean condition,
+		Excepts.Runnable<? extends E> trueRunnable, Excepts.Runnable<? extends E> falseRunnable)
+		throws E {
+		var runnable = ternary(condition, trueRunnable, falseRunnable);
+		if (runnable != null) runnable.run();
+	}
+
+	/**
+	 * Executes a runnable function based on condition, which may be null.
+	 */
+	public static <E extends Exception> void ternaryRun(Boolean condition,
+		Excepts.Runnable<? extends E> trueRunnable, Excepts.Runnable<? extends E> falseRunnable,
+		Excepts.Runnable<? extends E> nullRunnable) throws E {
+		var runnable = ternary(condition, trueRunnable, falseRunnable, nullRunnable);
+		if (runnable != null) runnable.run();
 	}
 
 	/**

@@ -370,14 +370,14 @@ public class Transformer implements Functions.Function<Object, String> {
 	}
 
 	private static String array(Context context, Joiner joiner, Object array) {
-		if (context.overflow()) return joiner.joinAll(context, OVERFLOW);
+		if (context.overflow()) return joiner.joinAllOf(context, OVERFLOW);
 		int size = RawArray.length(array);
 		var iterator = Iterators.indexed(size, i -> RawArray.get(array, i));
 		return joiner.join(context, iterator, size);
 	}
 
 	private static String iterable(Context context, Joiner joiner, Iterable<?> t) {
-		if (context.overflow()) return joiner.joinAll(context, OVERFLOW);
+		if (context.overflow()) return joiner.joinAllOf(context, OVERFLOW);
 		return joiner.join(context, t);
 	}
 }

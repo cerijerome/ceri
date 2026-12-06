@@ -36,6 +36,8 @@ public class Regex {
 	public static final Pattern SPACE = Pattern.compile("\\s+");
 	/** A pattern that matches any unicode whitespace. */
 	public static final Pattern UNICODE_SPACE = Pattern.compile("(?U)\\s+");
+	/** A pattern that matches any unicode group space separator. */
+	public static final Pattern UNICODE_GROUP_SPACE = Pattern.compile("\\p{Zs}s+");
 	/** A pattern that matches a comma and any surrounding whitespace. */
 	public static final Pattern COMMA = Pattern.compile("\\s*,\\s*");
 
@@ -64,7 +66,7 @@ public class Regex {
 		/** Signed hexadecimal integer with prefix. */
 		public static final String HEX_INT = "[+-]?" + HEX_UINT;
 		/** Unsigned binary, octal, decimal, or hexadecimal integer (use decodes below). */
-		public static final String UINT_NUM = OR.joinAll(DEC_UINT, HEX_UINT, OCT_UINT, BIN_UINT);
+		public static final String UINT_NUM = OR.joinAllOf(DEC_UINT, HEX_UINT, OCT_UINT, BIN_UINT);
 		/** Signed binary, octal, decimal, or hexadecimal integer (use decodes below). */
 		public static final String INT_NUM = "[+-]?" + UINT_NUM;
 		/** Unsigned decimal number; integer or floating point. */

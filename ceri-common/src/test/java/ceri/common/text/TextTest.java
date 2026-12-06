@@ -13,6 +13,13 @@ public class TextTest {
 	}
 
 	@Test
+	public void testSanitizeDocument() {
+		var s = "  a\u2028\u2028a\u2029\u2028a \r\n  ";
+		Assert.string(Text.sanitizeDocument(null), "");
+		Assert.string(Text.sanitizeDocument(s), "a\na\na");
+	}
+
+	@Test
 	public void testPrefixLines() {
 		Assert.string(Text.prefixLines("xxx", "abc"), "xxxabc");
 		Assert.string(Text.prefixLines("xxx", ""), "");

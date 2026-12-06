@@ -22,17 +22,17 @@ public class JoinerBehavior {
 	@Test
 	public void shouldShowCount() {
 		var b = Joiner.builder().separator("/").remainder(".").countFormat("=%d");
-		Assert.string(b.max(null).showCount(Truth.yes).build().joinAll(1, 2, 3), "1/2/3=3");
-		Assert.string(b.max(2).showCount(Truth.maybe).build().joinAll(1, 2), "1/2");
-		Assert.string(b.max(2).showCount(Truth.maybe).build().joinAll(1, 2, 3), "1/.=3");
-		Assert.string(b.max(2).showCount(Truth.no).build().joinAll(1, 2, 3), "1/.");
+		Assert.string(b.max(null).showCount(Truth.yes).build().joinAllOf(1, 2, 3), "1/2/3=3");
+		Assert.string(b.max(2).showCount(Truth.maybe).build().joinAllOf(1, 2), "1/2");
+		Assert.string(b.max(2).showCount(Truth.maybe).build().joinAllOf(1, 2, 3), "1/.=3");
+		Assert.string(b.max(2).showCount(Truth.no).build().joinAllOf(1, 2, 3), "1/.");
 	}
 
 	@Test
 	public void shouldShowRemainder() {
 		var b = Joiner.builder().separator("/").max(2).showCount(Truth.no);
-		Assert.string(b.remainder(".").build().joinAll(1, 2, 3), "1/.");
-		Assert.string(b.remainder(null).build().joinAll(1, 2, 3), "1/");
+		Assert.string(b.remainder(".").build().joinAllOf(1, 2, 3), "1/.");
+		Assert.string(b.remainder(null).build().joinAllOf(1, 2, 3), "1/");
 	}
 
 	@Test
@@ -82,7 +82,7 @@ public class JoinerBehavior {
 	public void shouldIgnoreBadJoinInput() {
 		Assert.string(Joiner.COLON.joinIndex(NULL_IDX_FN, 1, 3), "");
 		Assert.string(Joiner.COLON.joinIndex(NULL_IDX_APP, 1, 3), "");
-		Assert.string(Joiner.COLON.joinAll(NULL_STR_FN, 1, 2, 3), "");
+		Assert.string(Joiner.COLON.joinAllOf(NULL_STR_FN, 1, 2, 3), "");
 		Assert.string(Joiner.COLON.join(NULL_STR_FN, List.of(-1, 0, 1)), "");
 		Assert.string(Joiner.COLON.join(NULL_STR_FN, List.of(-1, 0, 1).iterator()), "");
 		Assert.string(Joiner.COLON.join(NULL_STR_FN, List.of(-1, 0, 1).iterator(), 1), "");
@@ -98,13 +98,13 @@ public class JoinerBehavior {
 		Assert.equal(Joiner.COLON.appendWithIndex(null, StringBuilder::append, 3), null);
 		Assert.string(Joiner.COLON.appendByIndex(sb(), NULL_IDX_FN, 3), "");
 		Assert.string(Joiner.COLON.appendWithIndex(sb(), NULL_IDX_APP, 3), "");
-		Assert.equal(Joiner.COLON.appendAll(null, StringBuilder::append, 1, 2, 3), null);
+		Assert.equal(Joiner.COLON.appendAllOf(null, StringBuilder::append, 1, 2, 3), null);
 		Assert.equal(Joiner.COLON.append(null, StringBuilder::append, List.of(1, 2, 3)), null);
 		Assert.equal(Joiner.COLON.append(null, StringBuilder::append, List.of(1, 2, 3).iterator()),
 			null);
 		Assert.equal(
 			Joiner.COLON.append(null, StringBuilder::append, List.of(1, 2, 3).iterator(), 1), null);
-		Assert.string(Joiner.COLON.appendAll(sb(), NULL_STR_FN, 1, 2, 3), "");
+		Assert.string(Joiner.COLON.appendAllOf(sb(), NULL_STR_FN, 1, 2, 3), "");
 		Assert.string(Joiner.COLON.append(sb(), NULL_STR_FN, List.of(1, 2, 3)), "");
 		Assert.string(Joiner.COLON.append(sb(), NULL_STR_FN, List.of(1, 2, 3).iterator()), "");
 		Assert.string(Joiner.COLON.append(sb(), NULL_STR_FN, List.of(1, 2, 3).iterator(), 1), "");
@@ -123,11 +123,17 @@ public class JoinerBehavior {
 	}
 
 	@Test
+	public void shouldJoinWithStringBuilder() {
+		Assert.string(Joiner.OR.joinAllOf((b, t) -> b.append(t.toUpperCase()), "a", "b", "c"), 
+			"A|B|C"); 
+	}
+	
+	@Test
 	public void shouldJoinArrays() {
-		Assert.string(Joiner.OR.joinAll(-1, 0, 1), "-1|0|1");
-		Assert.string(Joiner.OR.joinAll(i -> -i, -1, 0, 1), "1|0|-1");
-		Assert.string(Joiner.OR.appendAll(sb(), -1, 0, 1), "-1|0|1");
-		Assert.string(Joiner.OR.appendAll(sb(), i -> -i, -1, 0, 1), "1|0|-1");
+		Assert.string(Joiner.OR.joinAllOf(-1, 0, 1), "-1|0|1");
+		Assert.string(Joiner.OR.joinAllOf(i -> -i, -1, 0, 1), "1|0|-1");
+		Assert.string(Joiner.OR.appendAllOf(sb(), -1, 0, 1), "-1|0|1");
+		Assert.string(Joiner.OR.appendAllOf(sb(), i -> -i, -1, 0, 1), "1|0|-1");
 	}
 
 	@Test

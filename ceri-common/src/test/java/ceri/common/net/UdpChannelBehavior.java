@@ -62,6 +62,8 @@ public class UdpChannelBehavior {
 		udp1 = UdpChannel.of(0);
 		Assert.yes(udp1.join(multicastAddress));
 		Assert.no(udp1.join(multicastAddress)); // already joined
+		// macos golden gate bug workaround => launch eclipse from command-line
+		// Eclipse.app/Contents/MacOS/eclipse >/dev/null 2>&1 &
 		udp0.send(multicastAddress, udp1.port, ByteProvider.of(1, 2, 3));
 		Assert.array(udp1.receive(3).bytes(), 1, 2, 3);
 		Assert.yes(udp1.drop(multicastAddress));

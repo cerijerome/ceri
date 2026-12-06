@@ -93,11 +93,29 @@ public class RawArrayTest {
 
 	@Test
 	public void testIterable() {
-		Assert.illegalArg(() -> RawArray.iterable(obj, 0, 0)); // not an array
+		Assert.illegalArg(() -> RawArray.iterable(obj)); // not an array
+		Assert.ordered(RawArray.iterable(ints), -1, 1, 0);
 		Assert.ordered(RawArray.iterable(ints, 0, 2), -1, 1);
 		var i = RawArray.iterable(ints, 1, 1).iterator();
 		Assert.equal(i.next(), 1);
 		Assert.noSuchElement(() -> i.next());
+	}
+
+	@Test
+	public void testIterator() {
+		Assert.illegalArg(() -> RawArray.iterator(obj)); // not an array
+		Assert.iterator(RawArray.iterator(ints), -1, 1, 0);
+		Assert.iterator(RawArray.iterator(ints, 0, 2), -1, 1);
+		var i = RawArray.iterator(ints, 1, 1);
+		Assert.equal(i.next(), 1);
+		Assert.noSuchElement(() -> i.next());
+	}
+
+	@Test
+	public void testForEach() {
+		Assert.illegalArg(() -> RawArray.forEach(obj, _ -> {})); // not an array
+		Captor.of().apply(c -> RawArray.forEach(ints, c)).verify(-1, 1, 0);
+		Captor.of().apply(c -> RawArray.forEach(ints, 0, 2, c)).verify(-1, 1);
 	}
 
 	@Test

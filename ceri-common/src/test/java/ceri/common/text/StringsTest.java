@@ -175,6 +175,15 @@ public class StringsTest {
 	}
 
 	@Test
+	public void testAsCharSequence() {
+		var b = new StringBuilder("test");
+		Assert.same(Strings.asCharSequence(s), s);
+		Assert.same(Strings.asCharSequence(b), b);
+		Assert.equal(Strings.asCharSequence(1), "1");
+		Assert.equal(Strings.asCharSequence(null), null);
+	}
+
+	@Test
 	public void testHash() {
 		Assert.equal(Strings.hash(null), 0);
 		Assert.equal(Strings.hash(""), 0);

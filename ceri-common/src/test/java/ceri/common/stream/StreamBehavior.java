@@ -510,8 +510,10 @@ public class StreamBehavior {
 	public void shouldDetermineCount() throws IOException {
 		Assert.equal(Rt.empty.count(), 0L);
 		Assert.equal(Rt.stream().count(), 4L);
+		Assert.equal(Rt.stream().intCount(), 4);
 		Assert.equal(Ex.empty.count(), 0L);
 		Assert.equal(Ex.stream().count(), 4L);
+		Assert.equal(Ex.stream().intCount(), 4);
 	}
 
 	@Test

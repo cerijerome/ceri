@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import ceri.common.concurrent.RuntimeInterruptedException;
 import ceri.common.function.Functions;
 import ceri.common.test.Assert;
+import ceri.common.test.Captor;
 import ceri.common.test.ErrorGen;
 import ceri.common.test.TestNet;
 import ceri.common.test.Testing;
@@ -55,6 +56,15 @@ public class HttpTest {
 	}
 
 	@Test
+	public void testHeaderApply() {
+		Http.Headers.apply(null, "name", "value");
+		Captor.of().apply(c -> Http.Headers.apply(c::acceptAllOf, "", "value")).verify();
+		Captor.of().apply(c -> Http.Headers.apply(c::acceptAllOf, "name", null)).verify();
+		Captor.of().apply(c -> Http.Headers.apply(c::acceptAllOf, "name", "value")).verify("name",
+			"value");
+	}
+
+	@Test
 	public void testDownloader() throws IOException {
 		client = TestNet.httpClient();
 		client.send.autoResponses(TestNet.httpResponseBytes(1, -1, 0),
@@ -70,7 +80,8 @@ public class HttpTest {
 		client = TestNet.httpClient();
 		client.send.autoResponses(TestNet.httpResponse(Http.Status.NOT_FOUND));
 		client.send.error.setFrom(null, null, ErrorGen.INX);
-		downloader = Http.downloader(client, new Http.Downloader.Config(2));
+		var config = new Http.Downloader.Config(Http.Headers.Browser.SAFARI_MAC, 2);
+		downloader = Http.downloader(client, config);
 		Assert.io(() -> downloader.string("http://test"));
 		Assert.thrown(RuntimeInterruptedException.class, () -> downloader.string("http://test"));
 	}
