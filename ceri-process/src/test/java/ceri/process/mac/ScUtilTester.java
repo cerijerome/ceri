@@ -1,9 +1,9 @@
-package ceri.process.scutil;
+package ceri.process.mac;
 
 import java.io.IOException;
 import java.util.List;
 import ceri.common.collect.Collectable;
-import ceri.common.process.Output;
+import ceri.common.process.Command;
 import ceri.common.test.Debugger;
 
 public class ScUtilTester {
@@ -29,7 +29,7 @@ public class ScUtilTester {
 	private ScUtil.Nc.Show show(String service) throws IOException {
 		hr(true);
 		Debugger.DBG.method(service);
-		var output = scUtil.nc.show(service);
+		var output = scUtil.nc().show(service);
 		print(output);
 		var show = output.parse();
 		System.out.println(show);
@@ -39,7 +39,7 @@ public class ScUtilTester {
 	private ScUtil.Nc.Stats statistics(String service) throws IOException {
 		hr(true);
 		Debugger.DBG.method(service);
-		var output = scUtil.nc.statistics(service);
+		var output = scUtil.nc().statistics(service);
 		print(output);
 		var statistics = output.parse();
 		System.out.println(statistics);
@@ -49,7 +49,7 @@ public class ScUtilTester {
 	private ScUtil.Nc.Status status(String service) throws IOException {
 		hr(true);
 		Debugger.DBG.method(service);
-		var output = scUtil.nc.status(service);
+		var output = scUtil.nc().status(service);
 		print(output);
 		var status = output.parse();
 		System.out.println(status);
@@ -59,15 +59,15 @@ public class ScUtilTester {
 	private List<ScUtil.Nc.Item> list() throws IOException {
 		hr(true);
 		Debugger.DBG.method();
-		var output = scUtil.nc.list();
+		var output = scUtil.nc().list();
 		print(output);
 		var items = output.parse();
 		items.forEach(System.out::println);
 		return items;
 	}
 
-	private static void print(Output<?> output) {
-		System.out.println(output.out.trim());
+	private static void print(Command.Result<?> output) {
+		System.out.println(output.out().trim());
 		hr(false);
 	}
 

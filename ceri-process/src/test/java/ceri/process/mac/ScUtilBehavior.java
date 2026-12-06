@@ -1,21 +1,19 @@
-package ceri.process.scutil;
+package ceri.process.mac;
 
 import java.io.IOException;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import ceri.common.collect.Lists;
 import ceri.common.collect.Node;
-import ceri.common.process.Parameters;
 import ceri.common.test.Assert;
 import ceri.common.test.TestProcess;
 import ceri.common.test.Testing;
 
 public class ScUtilBehavior {
-	private static final String ncStatsOutput = Testing.resource("statistics-output.txt");
-
-	@Test
-	public void shouldHaveDefaultProcessor() {
-		Assert.notNull(ScUtil.of().nc);
-	}
+	private final String ncListOutput = Testing.resource("scutil-nc-list-output.txt");
+	private final String ncShowOutput = Testing.resource("scutil-nc-show-output.txt");
+	private final String ncStatsOutput = Testing.resource("scutil-nc-statistics-output.txt");
+	private final String ncStatusOutput = Testing.resource("scutil-nc-status-output.txt");
 
 	@Test
 	public void shouldNotBreachNcStatusEqualsContract() {
@@ -93,7 +91,8 @@ public class ScUtilBehavior {
 	public void shouldShowNcItemEnabledStateInString() {
 		Assert.match(new ScUtil.Nc.Item(true, ScUtil.Nc.State.unknown, "", "", "", "", ""),
 			"\\* .*");
-		Assert.match(new ScUtil.Nc.Item(false, ScUtil.Nc.State.unknown, "", "", "", "", ""), "  .*");
+		Assert.match(new ScUtil.Nc.Item(false, ScUtil.Nc.State.unknown, "", "", "", "", ""),
+			"  .*");
 	}
 
 	@Test
@@ -120,9 +119,9 @@ public class ScUtilBehavior {
 
 	@Test
 	public void shouldExecuteNcList() throws IOException {
-		var p = TestProcess.processor(Testing.resource("list-output.txt"));
-		var result = ScUtil.of(p).nc.list();
-		p.exec.assertAuto(Parameters.of("scutil", "--nc", "list"));
+		var p = TestProcess.processor(ncListOutput);
+		var result = p.apply(ScUtil.of().nc()).list();
+		p.exec.assertAuto(Lists.ofAll("scutil", "--nc", "list"));
 		Assert.ordered(result.parse(),
 			new ScUtil.Nc.Item(false, ScUtil.Nc.State.disconnected,
 				"XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX", "PPP", "FT245R USB FIFO", "FT245R USB FIFO",
@@ -134,10 +133,9 @@ public class ScUtilBehavior {
 
 	@Test
 	public void shouldExecuteNcStatus() throws IOException {
-		var p = TestProcess.processor(Testing.resource("status-output.txt"));
-		var scUtil = ScUtil.of(p);
-		var result = scUtil.nc.status("test");
-		p.assertParameters("scutil", "--nc", "status", "test");
+		var p = TestProcess.processor(ncStatusOutput);
+		var result = p.apply(ScUtil.of().nc()).status("test");
+		p.assertCommand("scutil", "--nc", "status", "test");
 		var ns = result.parse();
 		Assert.equal(ns.state(), ScUtil.Nc.State.connected);
 		Assert.equal(ns.data().find("Extended Status.PPP.DeviceLastCause").parse().toInt(), 99);
@@ -148,9 +146,9 @@ public class ScUtilBehavior {
 
 	@Test
 	public void shouldExecuteNcShow() throws IOException {
-		var p = TestProcess.processor(Testing.resource("show-output.txt"));
-		var result = ScUtil.of(p).nc.show("test");
-		p.assertParameters("scutil", "--nc", "show", "test");
+		var p = TestProcess.processor(ncShowOutput);
+		var result = p.apply(ScUtil.of().nc()).show("test");
+		p.assertCommand("scutil", "--nc", "show", "test");
 		var ns = result.parse();
 		Assert.equal(ns.item(),
 			new ScUtil.Nc.Item(true, ScUtil.Nc.State.connecting,
@@ -164,9 +162,9 @@ public class ScUtilBehavior {
 
 	@Test
 	public void shouldExecuteNcStatistics() throws IOException {
-		var p = TestProcess.processor(Testing.resource("statistics-output.txt"));
-		var result = ScUtil.of(p).nc.statistics("test");
-		p.assertParameters("scutil", "--nc", "statistics", "test");
+		var p = TestProcess.processor(ncStatsOutput);
+		var result = p.apply(ScUtil.of().nc()).statistics("test");
+		p.assertCommand("scutil", "--nc", "statistics", "test");
 		var ns = result.parse();
 		Assert.equal(ns, new ScUtil.Nc.Stats(Map.of("BytesIn", 20337, "BytesOut", 16517, "ErrorsIn",
 			10, "PacketsIn", 77, "PacketsOut", 118)));
@@ -175,21 +173,22 @@ public class ScUtilBehavior {
 	@Test
 	public void shouldExecuteNcStart() throws IOException {
 		var p = TestProcess.processor("output");
-		var result = ScUtil.of(p).nc.start("test", "user", "pwd", "secret");
-		p.assertParameters("scutil", "--nc", "start", "test", "--user", "user", "--password", "pwd",
-			"--secret", "secret");
+		var result = p.apply(ScUtil.of().nc()).start("test").exec();
+		p.assertCommand("scutil", "--nc", "start", "test");
 		Assert.equal(result, "output");
 		p = TestProcess.processor("output");
-		result = ScUtil.of(p).nc.start("test", null, null, null);
-		p.assertParameters("scutil", "--nc", "start", "test");
+		result = p.apply(ScUtil.of().nc()).start("test").user("user").password("pwd")
+			.secret("secret").exec();
+		p.assertCommand("scutil", "--nc", "start", "test", "--user", "user", "--password", "pwd",
+			"--secret", "secret");
 		Assert.equal(result, "output");
 	}
 
 	@Test
 	public void shouldExecuteNcStop() throws IOException {
 		var p = TestProcess.processor("output");
-		var result = ScUtil.of(p).nc.stop("test");
-		p.assertParameters("scutil", "--nc", "stop", "test");
+		var result = p.apply(ScUtil.of().nc()).stop("test");
+		p.assertCommand("scutil", "--nc", "stop", "test");
 		Assert.equal(result, "output");
 	}
 }

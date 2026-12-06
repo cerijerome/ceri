@@ -1,19 +1,25 @@
-package ceri.process.arp;
+package ceri.process.nix;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.regex.Pattern;
-import ceri.common.process.Output;
-import ceri.common.process.Parameters;
-import ceri.common.process.Processor;
+import ceri.common.process.Command;
 import ceri.common.text.Regex;
+import ceri.common.util.Basics;
 
-public class Arp {
-	private static final String ARP = "arp";
-	private final Processor processor;
+public class Arp extends Command<Arp> {
+	private static final String PATH = "arp";
+	private static final String ALL_OPTION = "-a";
+
+	public static void main(String[] args) throws IOException {
+		var arp = Sudo.of().nonInteractive().apply(Arp.of());
+		for (var entry : arp.all().parse())
+			System.out.println(entry);
+	}
 
 	/**
 	 * Arp entry. Examples:
+	 * 
 	 * <pre>
 	 * ? (10.0.0.1) at 6a:ee:96:a9:67:6a on en0 ifscope [ethernet]  
 	 * ? (10.0.0.16) at d0:4d:2c:fb:2a:6e on en0 ifscope [ethernet]
@@ -24,7 +30,6 @@ public class Arp {
 	 * </pre>
 	 */
 	public record Entry(String ip, String mac, String iface) {
-
 		public static final Entry NULL = new Entry(null, null, null);
 		private static final Pattern IP_REGEX = Pattern.compile("\\((.*?)\\)");
 		private static final Pattern MAC_REGEX = Pattern.compile(" at (\\S+)");
@@ -58,22 +63,18 @@ public class Arp {
 	}
 
 	public static Arp of() {
-		return of(Processor.DEFAULT);
+		return Arp.of(null);
 	}
 
-	public static Arp of(Processor processor) {
-		return new Arp(processor);
+	public static Arp of(String path) {
+		return new Arp(Basics.def(path, PATH));
 	}
 
-	private Arp(Processor processor) {
-		this.processor = processor;
+	private Arp(String path) {
+		argument(path);
 	}
 
-	public Output<List<Entry>> all() throws IOException {
-		return Output.of(exec(Parameters.of("-a")), Entry::fromOutput);
-	}
-
-	private String exec(Parameters params) throws IOException {
-		return processor.exec(Parameters.of(ARP).addAll(params));
+	public Command.Result<List<Entry>> all() throws IOException {
+		return resultWith(Entry::fromOutput, ALL_OPTION);
 	}
 }

@@ -1,4 +1,4 @@
-package ceri.process.scutil;
+package ceri.process.mac;
 
 import org.junit.jupiter.api.Test;
 import ceri.common.collect.Node;
@@ -22,5 +22,4 @@ public class ParserBehavior {
 		Assert.equal(Parser.parse("n:<x> {\n<y>{\na:b\n}\nc:d\n}"), Node.tree().startGroup("n", "x")
 			.startGroup("", "y").value("a", "b").closeGroup().value("c", "d").build());
 	}
-
 }

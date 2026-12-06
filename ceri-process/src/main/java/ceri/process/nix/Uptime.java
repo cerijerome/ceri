@@ -1,69 +1,54 @@
-package ceri.process.uptime;
+package ceri.process.nix;
 
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
-import ceri.common.process.Output;
-import ceri.common.process.Parameters;
-import ceri.common.process.Processor;
+import ceri.common.process.Command;
 import ceri.common.text.Parse;
 import ceri.common.text.Regex;
 import ceri.common.time.Dates;
+import ceri.common.util.Basics;
 import ceri.common.util.Os;
-import ceri.process.net.Net;
+import ceri.process.win.Net;
 
 /**
  * Linux/OSX command 'uptime'.
  */
-public class Uptime {
-	private static final String UPTIME = "uptime";
+public class Uptime extends Command<Uptime> {
+	private static final String PATH = "uptime";
 	private static final Pattern REGEX =
 		Pattern.compile("up\\s+(?:(\\d+)\\s+days?,\\s+)?(?:(\\d+):(\\d++))?(?:(\\d+)\\s+min)?");
-	private final Processor processor;
 
 	/**
 	 * Determine system uptime in milliseconds. Calls 'uptime' for Linux/OSX, and 'net stats srv'
 	 * for Windows. If process call fails, JVM uptime is used.
 	 */
-	public static long systemUptimeMs() {
-		return systemUptimeMs(Processor.DEFAULT);
-	}
-
-	/**
-	 * Determine system uptime in milliseconds. Calls 'uptime' for Linux/OSX, and 'net stats srv'
-	 * for Windows. If process call fails, JVM uptime is used.
-	 */
-	public static long systemUptimeMs(Processor processor) {
+	public static long systemMs() {
 		try {
 			var os = Os.info();
-			if (os.linux || os.mac) return of(processor).uptimeMs().parse();
-			long startTime =
-				Net.of(processor).stats.server().parse().since().toInstant().toEpochMilli();
+			if (os.linux || os.mac) return Uptime.of().result().parse();
+			long startTime = Net.of().stats().server().parse().since().toInstant().toEpochMilli();
 			return System.currentTimeMillis() - startTime;
 		} catch (IOException | RuntimeException e) {
 			// Uptime not available
 		}
 		return Dates.jvmUptimeMs(); // Use JVM uptime by default
 	}
-
+	
 	public static Uptime of() {
-		return of(Processor.DEFAULT);
+		return of(null);
 	}
 
-	public static Uptime of(Processor processor) {
-		return new Uptime(processor);
+	public static Uptime of(String path) {
+		return new Uptime(Basics.def(path, PATH));
 	}
 
-	private Uptime(Processor processor) {
-		this.processor = processor;
+	private Uptime(String path) {
+		argument(path);
 	}
 
-	public Output<Long> uptimeMs() throws IOException {
-		return Output.of(exec(), Uptime::extractMs);
-	}
-
-	private String exec() throws IOException {
-		return processor.exec(Parameters.of(UPTIME));
+	public Command.Result<Long> result() throws IOException {
+		return result(Uptime::extractMs);
 	}
 
 	private static long extractMs(String output) {

@@ -1,10 +1,13 @@
-package ceri.process.scutil;
+package ceri.process.mac;
 
 import java.util.regex.Pattern;
 import ceri.common.collect.Node;
 import ceri.common.function.Functions;
 import ceri.common.text.Regex;
 
+/**
+ * A parser for mac command output trees.
+ */
 public class Parser {
 	private static final Pattern TEXT_GROUP = Pattern.compile("(.*)<(\\w+)>\\s*\\{");
 	private static final Pattern TEXT_VALUE = Pattern.compile("(.*):(.*)");
@@ -12,6 +15,9 @@ public class Parser {
 	private static final Pattern CLOSE_GROUP = Pattern.compile("\\s*}");
 	private final Node.Tree<?> tree;
 
+	/**
+	 * Converts node tree text into a tree structure.
+	 */
 	public static Node<Void> parse(String output) {
 		Node.Tree<Void> tree = Node.tree();
 		new Parser(tree).parseOutput(output);

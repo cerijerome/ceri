@@ -10,12 +10,12 @@ import ceri.common.test.Testing;
 @Suite
 @SelectClasses({
 	// nmcli
-	ceri.process.nmcli.NmcliBehavior.class, //
+	ceri.process.linux.NmcliBehavior.class, //
 	// scutil
-	ceri.process.scutil.ParserBehavior.class, //
-	ceri.process.scutil.ScUtilBehavior.class, //
+	ceri.process.mac.ParserBehavior.class, //
+	ceri.process.mac.ScUtilBehavior.class, //
 	// uptime
-	ceri.process.uptime.UptimeBehavior.class, //
+	ceri.process.nix.UptimeBehavior.class, //
 })
 public class _Tests {
 	public static void main(String... args) {

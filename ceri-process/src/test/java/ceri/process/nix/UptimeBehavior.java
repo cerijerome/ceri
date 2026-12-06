@@ -1,4 +1,4 @@
-package ceri.process.uptime;
+package ceri.process.nix;
 
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
@@ -21,12 +21,12 @@ public class UptimeBehavior {
 
 	@Test
 	public void shouldFailForInvalidOutput() {
-		Assert.thrown(() -> uptime("").uptimeMs().parse());
+		Assert.thrown(() -> uptime("").result().parse());
 	}
 
 	private static void assertUptime(String output, int days, int hours, int minutes)
 		throws IOException {
-		Assert.equal(uptime(output).uptimeMs().parse(), ms(days, hours, minutes));
+		Assert.equal(uptime(output).result().parse(), ms(days, hours, minutes));
 	}
 
 	private static long ms(int days, int hours, int minutes) {
@@ -34,6 +34,6 @@ public class UptimeBehavior {
 	}
 
 	private static Uptime uptime(String output) {
-		return Uptime.of(TestProcess.processor(output));
+		return TestProcess.processor(output).apply(Uptime.of());
 	}
 }
