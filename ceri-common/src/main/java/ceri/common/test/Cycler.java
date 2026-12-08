@@ -87,11 +87,10 @@ public class Cycler implements Functions.Closeable {
 		try (var _ = locker.lock()) {
 			sync.await(Action.start);
 			var cycle = this.cycle;
-			if (cycle == null) return;
-			for (int i = 0; i < max; i++) {
+			if (cycle != null) for (int i = 0; i < max; i++) {
 				int delayMs = cycle.cycle(i);
 				if (delayMs < 0) break;
-				if (sync.awaitPeek(delayMs) != null) break; // intermittent yellow test coverage
+				if (sync.awaitPeek(delayMs) != null) break;
 			}
 		}
 	}

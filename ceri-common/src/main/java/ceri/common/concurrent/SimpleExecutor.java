@@ -18,30 +18,49 @@ public class SimpleExecutor<E extends Exception, T> implements Functions.Closeab
 	private final Functions.Function<Throwable, ? extends E> exceptionConstructor;
 	private final int closeTimeoutMs;
 
+	/**
+	 * Starts running in a new thread.
+	 */
 	public static SimpleExecutor<RuntimeException, ?> run(Excepts.Runnable<?> runnable) {
 		return run(runnable, RuntimeException::new);
 	}
 
+	/**
+	 * Starts running in a new thread, with typed exceptions.
+	 */
 	public static <E extends Exception> SimpleExecutor<E, ?> run(Excepts.Runnable<?> runnable,
 		Functions.Function<Throwable, ? extends E> exceptionConstructor) {
 		return run(runnable, exceptionConstructor, TIMEOUT_MS_DEF);
 	}
 
+	/**
+	 * Starts running in a new thread, with typed exceptions and a timeout for closing the thread.
+	 */
 	public static <E extends Exception> SimpleExecutor<E, ?> run(Excepts.Runnable<?> runnable,
 		Functions.Function<Throwable, ? extends E> exceptionConstructor, int closeTimeoutMs) {
 		return run(runnable, null, exceptionConstructor, closeTimeoutMs);
 	}
 
+	/**
+	 * Starts running in a new thread. The value is available on completion.
+	 */
 	public static <T> SimpleExecutor<RuntimeException, T> run(Excepts.Runnable<?> runnable,
 		T value) {
 		return run(runnable, value, RuntimeException::new);
 	}
 
+	/**
+	 * Starts running in a new thread, with typed exceptions. The value is available on completion.
+	 */
 	public static <E extends Exception, T> SimpleExecutor<E, T> run(Excepts.Runnable<?> runnable,
 		T value, Functions.Function<Throwable, ? extends E> exceptionConstructor) {
 		return run(runnable, value, exceptionConstructor, TIMEOUT_MS_DEF);
 	}
 
+	/**
+	 * Starts running in a new thread, with typed exceptions and a timeout for closing the thread.
+	 * The value is available on completion.
+	 */
 	public static <E extends Exception, T> SimpleExecutor<E, T> run(Excepts.Runnable<?> runnable,
 		T value, Functions.Function<Throwable, ? extends E> exceptionConstructor,
 		int closeTimeoutMs) {
@@ -51,21 +70,32 @@ public class SimpleExecutor<E extends Exception, T> implements Functions.Closeab
 		}, exceptionConstructor, closeTimeoutMs);
 	}
 
+	/**
+	 * Starts running in a new thread. The call result is available on completion.
+	 */
 	public static <T> SimpleExecutor<RuntimeException, T> call(Callable<T> callable) {
 		return call(callable, RuntimeException::new);
 	}
 
+	/**
+	 * Starts running in a new thread, with typed exceptions. The call result is available on
+	 * completion.
+	 */
 	public static <E extends Exception, T> SimpleExecutor<E, T> call(Callable<T> callable,
 		Functions.Function<Throwable, ? extends E> exceptionConstructor) {
 		return call(callable, exceptionConstructor, TIMEOUT_MS_DEF);
 	}
 
+	/**
+	 * Starts running in a new thread, with typed exceptions and a timeout for closing the thread.
+	 * The call result is available on completion.
+	 */
 	@SuppressWarnings("resource") // shouldn't be required
 	public static <E extends Exception, T> SimpleExecutor<E, T> call(Callable<T> callable,
 		Functions.Function<Throwable, ? extends E> exceptionConstructor, int closeTimeoutMs) {
-		ExecutorService exec = Executors.newSingleThreadExecutor();
+		var exec = Executors.newSingleThreadExecutor();
 		try {
-			Future<T> future = exec.submit(callable);
+			var future = exec.submit(callable);
 			return new SimpleExecutor<>(exec, future, exceptionConstructor, closeTimeoutMs);
 		} catch (RuntimeException e) {
 			Closeables.close(exec, closeTimeoutMs);
@@ -81,14 +111,30 @@ public class SimpleExecutor<E extends Exception, T> implements Functions.Closeab
 		this.closeTimeoutMs = closeTimeoutMs;
 	}
 
+	/**
+	 * Waits for the completion value.
+	 */
 	public T get() throws E {
 		return Concurrent.get(future, exceptionConstructor);
 	}
 
+	/**
+	 * Waits for the completion value or fails with a timeout.
+	 */
 	public T get(int timeoutMs) throws E {
 		return Concurrent.get(future, exceptionConstructor, timeoutMs);
 	}
 
+	/**
+	 * Returns true if the thread has completed.
+	 */
+	public boolean completed() {
+		return future.isDone();
+	}
+
+	/**
+	 * Cancels the thread.
+	 */
 	public boolean cancel() {
 		return future.cancel(true);
 	}

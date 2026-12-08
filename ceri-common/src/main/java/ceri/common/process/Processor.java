@@ -49,6 +49,15 @@ public class Processor {
 		private Builder() {}
 
 		/**
+		 * Copies settings from the given processor.
+		 */
+		public Builder copy(Processor processor) {
+			return constructor(processor.constructor).pollMs(processor.pollMs)
+				.timeoutMs(processor.timeoutMs).captureStdOut(processor.captureStdOut)
+				.verifyExitValue(processor.verifyExitValue).verifyErr(processor.verifyErr);
+		}
+
+		/**
 		 * Specifies how a command starts a process. Allows tests to override outputs.
 		 */
 		public Builder constructor(
@@ -130,14 +139,6 @@ public class Processor {
 	}
 
 	/**
-	 * Creates a new builder, copying settings from the given processor.
-	 */
-	public static Builder builder(Processor processor) {
-		return new Builder().constructor(processor.constructor).timeoutMs(processor.timeoutMs)
-			.verifyExitValue(processor.verifyExitValue).verifyErr(processor.verifyErr);
-	}
-
-	/**
 	 * Creates a new builder.
 	 */
 	public static Builder builder() {
@@ -151,6 +152,13 @@ public class Processor {
 		captureStdOut = builder.captureStdOut;
 		verifyExitValue = builder.verifyExitValue;
 		verifyErr = builder.verifyErr;
+	}
+
+	/**
+	 * Start building a new processor based on this instance.
+	 */
+	public Builder edit() {
+		return builder().copy(this);
 	}
 
 	/**
@@ -171,7 +179,7 @@ public class Processor {
 	}
 
 	// support
-	
+
 	private String exec(Process process, List<String> command) throws IOException {
 		var stdOut = waitFor(process, command);
 		verifyErr(process, command);

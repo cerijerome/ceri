@@ -22,7 +22,7 @@ import ceri.common.util.Holder;
  */
 public abstract class CallSync<T, R> {
 	private static final boolean SAVE_VALUES_DEF = true;
-	private final Lock lock = new ReentrantLock();
+	public final Lock lock = new ReentrantLock();
 	public final ErrorGen error = ErrorGen.of();
 	private final ValueCondition<Holder<T>> callSync = ValueCondition.of(lock);
 	private final ValueCondition<Holder<R>> responseSync = ValueCondition.of(lock);

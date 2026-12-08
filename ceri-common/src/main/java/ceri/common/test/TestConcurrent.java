@@ -1,5 +1,6 @@
 package ceri.common.test;
 
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.Callable;
@@ -7,6 +8,8 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.ReentrantLock;
 import ceri.common.concurrent.Concurrent;
 import ceri.common.concurrent.SimpleExecutor;
 import ceri.common.except.ExceptionAdapter;
@@ -20,6 +23,118 @@ public class TestConcurrent {
 	private static final int DELAY_MICROS = 1;
 
 	private TestConcurrent() {}
+
+	/**
+	 * A lock wrapper that provides sync points for locking, unlocking and conditions.
+	 */
+	public static class Lock implements java.util.concurrent.locks.Lock {
+		public final java.util.concurrent.locks.Lock lock;
+		public final CallSync.Consumer<Timeout> locked = CallSync.consumer(null, true);
+		public final CallSync.Runnable unlocked = CallSync.runnable(true);
+		public final CallSync.Consumer<Await> conditionAwait = CallSync.consumer(null, true);
+		public final CallSync.Consumer<Condition> conditionSignal = CallSync.consumer(null, true);
+		public final AtomicInteger conditionIds = new AtomicInteger();
+
+		/**
+		 * Condition await call information.
+		 */
+		public record Await(Condition condition, Timeout timeout) {}
+
+		/**
+		 * A condition wrapper that provides sync points for awaiting and signaling.
+		 */
+		public class Condition implements java.util.concurrent.locks.Condition {
+			public final java.util.concurrent.locks.Condition condition;
+			public final int id;
+
+			protected Condition(java.util.concurrent.locks.Condition condition) {
+				this.condition = condition;
+				id = conditionIds.incrementAndGet();
+			}
+
+			@Override
+			public void await() throws InterruptedException {
+				conditionAwait.acceptWithInterrupt(new Await(this, Timeout.NULL));
+				condition.await();
+			}
+
+			@Override
+			public void awaitUninterruptibly() {
+				conditionAwait.accept(new Await(this, Timeout.NULL));
+				condition.awaitUninterruptibly();
+			}
+
+			@Override
+			public boolean await(long time, TimeUnit unit) throws InterruptedException {
+				conditionAwait.acceptWithInterrupt(new Await(this, Timeout.of(time, unit)));
+				return condition.await(time, unit);
+			}
+
+			@Override
+			public long awaitNanos(long nanosTimeout) throws InterruptedException {
+				conditionAwait.acceptWithInterrupt(new Await(this, Timeout.nanos(nanosTimeout)));
+				return condition.awaitNanos(nanosTimeout);
+			}
+
+			@Override
+			public boolean awaitUntil(Date deadline) throws InterruptedException {
+				long millis = deadline.getTime() - System.currentTimeMillis();
+				conditionAwait.acceptWithInterrupt(new Await(this, Timeout.millis(millis)));
+				return condition.awaitUntil(deadline);
+			}
+
+			@Override
+			public void signal() {
+				condition.signal();
+				conditionSignal.accept(this);
+			}
+
+			@Override
+			public void signalAll() {
+				condition.signalAll();
+				conditionSignal.accept(this);
+			}
+		}
+
+		protected Lock(java.util.concurrent.locks.Lock lock) {
+			this.lock = lock;
+		}
+
+		@Override
+		public void lock() {
+			locked.accept(Timeout.NULL);
+			lock.lock();
+		}
+
+		@Override
+		public void lockInterruptibly() throws InterruptedException {
+			locked.acceptWithInterrupt(Timeout.NULL);
+			lock.lockInterruptibly();
+		}
+
+		@Override
+		public boolean tryLock() {
+			locked.accept(Timeout.ZERO);
+			return lock.tryLock();
+		}
+
+		@Override
+		public boolean tryLock(long time, TimeUnit unit) throws InterruptedException {
+			locked.acceptWithInterrupt(Timeout.of(time, unit));
+			return lock.tryLock(time, unit);
+		}
+
+		@Override
+		public void unlock() {
+			lock.unlock();
+			unlocked.run();
+		}
+
+		@Override
+		public Condition newCondition() {
+			return new Condition(lock.newCondition());
+		}
+	}
 
 	/**
 	 * A future task test implementation.
@@ -98,6 +213,13 @@ public class TestConcurrent {
 		public boolean awaitTermination(long timeout, TimeUnit unit) throws InterruptedException {
 			return awaitTermination.applyWithInterrupt(Timeout.of(timeout, unit));
 		}
+	}
+
+	/**
+	 * Creates a new lock.
+	 */
+	public static Lock lock() {
+		return new Lock(new ReentrantLock());
 	}
 
 	/**

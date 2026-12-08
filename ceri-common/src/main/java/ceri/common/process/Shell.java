@@ -1,6 +1,8 @@
 package ceri.common.process;
 
-import java.util.Arrays;
+import ceri.common.collect.Lists;
+import ceri.common.function.Filters;
+import ceri.common.stream.Stream;
 import ceri.common.text.Chars;
 import ceri.common.text.Joiner;
 import ceri.common.text.Strings;
@@ -25,19 +27,20 @@ public class Shell {
 		if (s == null) return null;
 		return quoteRequired(s) ? quoteChars(s) : s.toString();
 	}
-	
+
 	public static String commandLineOf(Object... args) {
 		return commandLine(args);
 	}
-	
+
 	public static String commandLine(Object[] args) {
-		return commandLine(Arrays.asList(args));
+		return commandLine(Lists.wrap(args));
 	}
-	
+
 	public static String commandLine(Iterable<?> args) {
-		return Joiner.SPACE.join(Shell::autoQuote, args);
+		return Stream.from(args).filter(Filters.NON_NULL).map(Shell::autoQuote)
+			.collect(Joiner.SPACE);
 	}
-	
+
 	public static String commandLine(ProcessBuilder builder) {
 		return builder == null ? "" : commandLine(builder.command());
 	}

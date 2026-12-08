@@ -217,7 +217,7 @@ import ceri.common.test.Testing;
 	ceri.common.test.CallSyncBehavior.class, //
 	ceri.common.test.CaptorBehavior.class, //
 	ceri.common.test.ConnectorTesterBehavior.class, //
-	ceri.common.test.CycleRunnerBehavior.class, //
+	ceri.common.test.CyclerBehavior.class, //
 	ceri.common.test.DebuggerBehavior.class, //
 	ceri.common.test.ErrorGenBehavior.class, //
 	ceri.common.test.FileTestHelperBehavior.class, //

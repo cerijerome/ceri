@@ -26,12 +26,12 @@ public abstract class Command<C extends Command<C>> {
 	 */
 	public static class Exec extends Command<Exec> {
 		private Exec() {}
-		
+
 		protected Exec(Processor processor, List<String> values) {
 			super(processor, values);
 		}
 	}
-	
+
 	/**
 	 * A general command.
 	 */
@@ -41,22 +41,22 @@ public abstract class Command<C extends Command<C>> {
 		protected General(Processor processor, List<String> values) {
 			super(processor, values);
 		}
-		
+
 		@Override
 		public General addGroup(String prefix) {
 			return super.addGroup(prefix);
 		}
-		
+
 		@Override
 		public General grouped(String option) {
 			return super.grouped(option);
 		}
-		
+
 		@Override
 		public General grouped(int index, String option) {
 			return super.grouped(index, option);
 		}
-		
+
 		@Override
 		public General argument(Object argument) {
 			return super.argument(argument);
@@ -66,35 +66,21 @@ public abstract class Command<C extends Command<C>> {
 		public General arguments(Object... arguments) {
 			return super.arguments(arguments);
 		}
-		
+
 		@Override
 		public General argumentf(String format, Object... args) {
 			return super.argumentf(format, args);
 		}
-		
+
 		@Override
 		public General parameter(String name, Object value) {
 			return super.parameter(name, value);
 		}
-		
+
 		@Override
 		public General add(Command<?> command) {
 			return super.add(command);
 		}
-	}
-
-	/**
-	 * Creates a command that only allows execution.
-	 */
-	public static Exec executable(Object... arguments) {
-		return new Exec().arguments(arguments);
-	}
-
-	/**
-	 * Creates a general command exposing most command functionality.
-	 */
-	public static General general(Object... arguments) {
-		return new General().arguments(arguments);
 	}
 
 	/**
@@ -124,6 +110,20 @@ public abstract class Command<C extends Command<C>> {
 		}
 	}
 
+	/**
+	 * Creates a command that only allows execution.
+	 */
+	public static Exec executable(Object... arguments) {
+		return new Exec().arguments(arguments);
+	}
+
+	/**
+	 * Creates a general command exposing most command functionality.
+	 */
+	public static General general(Object... arguments) {
+		return new General().arguments(arguments);
+	}
+
 	protected Command() {
 		this(null, null);
 	}
@@ -135,7 +135,7 @@ public abstract class Command<C extends Command<C>> {
 	}
 
 	/**
-	 * Replaces the processor to execute the command.
+	 * Replaces the processor that will execute the command.
 	 */
 	public C processor(Processor processor) {
 		if (processor != null) this.processor = processor;
@@ -167,7 +167,6 @@ public abstract class Command<C extends Command<C>> {
 	 * Returns the output from executing the command, with optional output parser.
 	 */
 	public <T> Result<T> result(Functions.Function<String, T> parser) throws IOException {
-		if (parser == null) parser = _ -> null;
 		return new Result<>(exec(), parser);
 	}
 
@@ -230,7 +229,7 @@ public abstract class Command<C extends Command<C>> {
 	 * Adds an argument pair if the value is non-null.
 	 */
 	protected C parameter(String name, Object value) {
-		return value == null ? typedThis() : arguments(name, value);
+		return name == null || value == null ? typedThis() : arguments(name, value);
 	}
 
 	/**
@@ -288,7 +287,6 @@ public abstract class Command<C extends Command<C>> {
 	 */
 	protected <T> Result<T> resultWith(Functions.Function<String, T> parser, Object... arguments)
 		throws IOException {
-		if (parser == null) parser = _ -> null;
 		return new Result<>(execWith(arguments), parser);
 	}
 
@@ -298,14 +296,14 @@ public abstract class Command<C extends Command<C>> {
 	protected General asGeneral(Object... arguments) {
 		return new General(processor(), copyValues()).arguments(arguments);
 	}
-	
+
 	/**
 	 * Creates an executable command from the command.
 	 */
 	protected Exec asExecutable(Object... arguments) {
 		return new Exec(processor(), copyValues()).arguments(arguments);
 	}
-	
+
 	// support
 
 	private Group initGroup(int index) {
@@ -325,7 +323,7 @@ public abstract class Command<C extends Command<C>> {
 		for (var group : groups)
 			if (group.position >= 0) group.position += inc;
 	}
-	
+
 	private C typedThis() {
 		return Reflect.unchecked(this);
 	}

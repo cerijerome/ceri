@@ -34,7 +34,7 @@ public class TestProcess extends Process {
 		public <C extends Command<C>> C apply(C command) {
 			return command.processor(this);
 		}
-		
+
 		public void reset() {
 			exec.reset();
 		}
@@ -49,21 +49,37 @@ public class TestProcess extends Process {
 		}
 	}
 
+	/**
+	 * Creates an instance with specified stdout, stderr and exit value.
+	 */
 	@SuppressWarnings("resource")
 	public static TestProcess of(String in, String err, int exitValue) {
-		TestProcess process = TestProcess.of();
+		var process = TestProcess.of();
 		if (in != null) process.in.to.writeAscii(in);
 		if (err != null) process.err.to.writeAscii(err);
 		process.exitValue.autoResponses(exitValue);
 		return process;
 	}
 
+	/**
+	 * Creates a default instance.
+	 */
 	public static TestProcess of() {
 		return new TestProcess();
 	}
 
 	protected TestProcess() {}
 
+	/**
+	 * Configures the processor to use this instance for each process.
+	 */
+	public Processor.Builder apply(Processor.Builder b) {
+		return b.constructor(_ -> () -> this);
+	}
+
+	/**
+	 * Reset all states.
+	 */
 	public void resetState() {
 		in.resetState();
 		err.resetState();

@@ -1,12 +1,14 @@
 package ceri.common.test;
 
 import java.io.IOException;
+import java.util.Date;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import ceri.common.concurrent.BoolCondition;
+import ceri.common.concurrent.Locker;
 import ceri.common.concurrent.SimpleExecutor;
 import ceri.common.concurrent.ValueCondition;
 import ceri.common.time.Timeout;
@@ -24,6 +26,42 @@ public class TestConcurrentBehavior {
 	@Test
 	public void testConstructorIsPrivate() {
 		Assert.privateConstructor(TestConcurrent.class);
+	}
+
+	@Test
+	public void shouldCaptureLockCalls() throws InterruptedException {
+		var lock = TestConcurrent.lock();
+		lock.lock();
+		lock.lockInterruptibly();
+		lock.tryLock();
+		lock.tryLock(1, TimeUnit.MILLISECONDS);
+		lock.locked.assertValues(Timeout.NULL, Timeout.NULL, Timeout.ZERO, Timeout.millis(1));
+	}
+
+	@Test
+	public void shouldCaptureConditionCalls() {
+		var lock = TestConcurrent.lock();
+		var locker = Locker.of(lock);
+		var condition = lock.newCondition();
+		simple = TestConcurrent.threadRun(() -> {
+			locker.run(() -> {
+				condition.await();
+				condition.awaitUninterruptibly();
+				condition.awaitNanos(1000000000);
+				condition.await(1, TimeUnit.SECONDS);
+				condition.awaitUntil(new Date(System.currentTimeMillis() + 1000));
+			});
+		});
+		while (!simple.completed())
+			locker.run(condition::signal);
+		lock.conditionAwait.assertCalls(5);
+		var awaits = lock.conditionAwait.values().toArray(TestConcurrent.Lock.Await[]::new);
+		int i = 0;
+		Assert.equal(awaits[i++].timeout(), Timeout.NULL);
+		Assert.equal(awaits[i++].timeout(), Timeout.NULL);
+		Assert.equal(awaits[i++].timeout(), Timeout.nanos(1000000000));
+		Assert.equal(awaits[i++].timeout(), Timeout.of(1, TimeUnit.SECONDS));
+		Assert.yes(awaits[i++].timeout().timeout() <= 1000);
 	}
 
 	@Test
